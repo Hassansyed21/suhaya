@@ -1,5 +1,8 @@
 """Suhaya FastAPI application entry point."""
+import os
+
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.domain.pregnancy import calculate_pregnancy_progress
 from app.patient_routes import router as patient_router
@@ -16,6 +19,15 @@ app = FastAPI(
 )
 app.include_router(patient_router)
 app.include_router(content_router)
+
+allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
 
 
 @app.get("/health", tags=["system"])
