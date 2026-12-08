@@ -1,0 +1,1 @@
+"""Suhaya API application."""
