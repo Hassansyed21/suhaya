@@ -57,6 +57,10 @@ These choices are proposals and must be validated before production.
 - [Privacy and security baseline](docs/PRIVACY_SECURITY.md)
 - [Development roadmap](docs/ROADMAP.md)\n- [Localization workflow](docs/LOCALIZATION.md)\n- [Deployment guide](docs/DEPLOYMENT.md)
 
+## Local development
+
+Run the API and PostgreSQL locally with Docker Compose: `docker compose up --build`. See [deployment guide](docs/DEPLOYMENT.md) for setup and required provider configuration.
+
 ## Before any real-world pilot
 
 Complete clinical review, usability/accessibility testing, security assessment, privacy/legal review (including applicable Indian data-protection requirements), incident-response planning, and any required institutional/ethics review.
