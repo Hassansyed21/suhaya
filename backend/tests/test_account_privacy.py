@@ -1,6 +1,7 @@
 from datetime import date
 import uuid
 
+from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
@@ -18,7 +19,7 @@ def _configure_test_db(engine, account_id):
         with Session(engine) as session:
             yield session
 
-    def override_account(db: Session = __import__("fastapi").Depends(get_db)):
+    def override_account(db: Session = Depends(get_db)):
         return db.get(PatientAccount, account_id)
 
     app.dependency_overrides[get_db] = override_db
