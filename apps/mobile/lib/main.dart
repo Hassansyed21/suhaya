@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 const ink = Color(0xFF393B31);
 const sage = Color(0xFF84937D);
@@ -18,7 +17,7 @@ class SuhayaApp extends StatelessWidget {
       useMaterial3: true,
       scaffoldBackgroundColor: cream,
       colorScheme: ColorScheme.fromSeed(seedColor: sage, surface: cream),
-      textTheme: GoogleFonts.dmSansTextTheme(),
+      textTheme: const TextTheme().apply(bodyColor: ink, displayColor: ink),
       appBarTheme: const AppBarTheme(backgroundColor: cream, foregroundColor: ink, elevation: 0),
     );
     return MaterialApp(
@@ -26,9 +25,9 @@ class SuhayaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: base.copyWith(
         textTheme: base.textTheme.copyWith(
-          headlineLarge: GoogleFonts.playfairDisplay(fontSize: 34, color: ink, height: 1.1),
-          headlineMedium: GoogleFonts.playfairDisplay(fontSize: 27, color: ink, height: 1.12),
-          titleLarge: GoogleFonts.playfairDisplay(fontSize: 23, color: ink),
+          headlineLarge: const TextStyle(fontFamily: 'serif', fontSize: 34, color: ink, height: 1.1),
+          headlineMedium: const TextStyle(fontFamily: 'serif', fontSize: 27, color: ink, height: 1.12),
+          titleLarge: const TextStyle(fontFamily: 'serif', fontSize: 23, color: ink),
         ),
       ),
       home: const PatientShell(),
@@ -45,8 +44,6 @@ class PatientShell extends StatefulWidget {
 
 class _PatientShellState extends State<PatientShell> {
   int selected = 0;
-  String language = 'English';
-  final completed = <String>{'Drink a glass of water'};
   final reminders = <String>['Antenatal appointment · Friday, 10:30 AM'];
 
   final pages = const [
@@ -69,7 +66,7 @@ class _PatientShellState extends State<PatientShell> {
             child: const Icon(Icons.local_florist_outlined, color: sage, size: 20),
           ),
           const SizedBox(width: 10),
-          Text('suhaya', style: GoogleFonts.playfairDisplay(fontSize: 28, color: ink, letterSpacing: -1.2)),
+          Text('suhaya', style: const TextStyle(fontFamily: 'serif', fontSize: 28, color: ink, letterSpacing: -1.2)),
           const Text('.', style: TextStyle(color: clay, fontSize: 26)),
         ]),
         actions: [
@@ -187,7 +184,7 @@ class _HomePageState extends State<HomePage> {
         const SizedBox(height: 22),
         const Text('A little hello, a little care.', style: TextStyle(color: Colors.white70, fontSize: 13)),
         const SizedBox(height: 8),
-        Text('Growing together,\nevery step.', style: GoogleFonts.playfairDisplay(fontSize: 40, height: 1.05, color: Colors.white)),
+        Text('Growing together,\nevery step.', style: const TextStyle(fontFamily: 'serif', fontSize: 40, height: 1.05, color: Colors.white)),
         const SizedBox(height: 12),
         const Text('A calmer place for your pregnancy journey, your questions and all the little moments in between.', style: TextStyle(color: Colors.white70, height: 1.6, fontSize: 13)),
       ]),
@@ -203,7 +200,7 @@ class _HomePageState extends State<HomePage> {
       const Eyebrow('Sample pregnancy profile'),
       const SizedBox(height: 8),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('24', style: GoogleFonts.playfairDisplay(fontSize: 58, height: 1, color: ink)),
+        Text('24', style: const TextStyle(fontFamily: 'serif', fontSize: 58, height: 1, color: ink)),
         const Padding(padding: EdgeInsets.only(left: 8, bottom: 8), child: Text('weeks along', style: TextStyle(color: Color(0xFF77776D)))),
       ]),
       const SizedBox(height: 5),
@@ -257,7 +254,7 @@ class ArticleTile extends StatelessWidget {
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(category, style: const TextStyle(fontSize: 9, letterSpacing: 1, color: Color(0xFF929084), fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text(title, style: GoogleFonts.playfairDisplay(fontSize: 18, color: ink)),
+        Text(title, style: const TextStyle(fontFamily: 'serif', fontSize: 18, color: ink)),
         const SizedBox(height: 3),
         Text('$time · Preview content', style: const TextStyle(fontSize: 10, color: Color(0xFF929084))),
       ])),
