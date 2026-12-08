@@ -45,3 +45,5 @@ def test_medical_records_require_authentication(monkeypatch):
     monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
     response = client.get("/v1/records")
     assert response.status_code == 503
+
+# Integrated release validation includes this protected-route regression suite.
