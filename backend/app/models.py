@@ -7,7 +7,7 @@ belong in this database model.
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Uuid, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -163,7 +163,7 @@ class ContentTranslation(Base):
     content_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("clinical_content.id", ondelete="CASCADE"), nullable=False, index=True)
     language_code: Mapped[str] = mapped_column(String(16), nullable=False)
     title: Mapped[str] = mapped_column(String(240), nullable=False)
-    body_markdown: Mapped[str] = mapped_column(nullable=False)
+    body_markdown: Mapped[str] = mapped_column(Text, nullable=False)
     reviewer_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_status: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
