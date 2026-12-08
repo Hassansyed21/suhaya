@@ -4,9 +4,9 @@ Last updated: 2026-12-09
 
 ## Repository state
 
-- PR #3 (Phase 3 patient data foundation) is merged into `main`.
-- PRs #4–#13 are open and intentionally sequenced as dependent changes. They are not yet in the default branch.
-- The latest implementation branch contains the combined work through Phase 13.
+- PR #3 (Phase 3 patient data foundation), PR #4 (web experience), PR #5 (authenticated patient API), and consolidated PR #14 are merged into `main`.
+- Phase PRs #6–#13 were closed as superseded by the consolidated PR #14.
+- The default branch now contains the integrated work through Phase 13.
 
 ## Implemented foundations
 
@@ -39,7 +39,7 @@ Last updated: 2026-12-09
 
 ## CI evidence
 
-The following GitHub Actions runs completed successfully on the latest implementation branches:
+The following GitHub Actions runs completed successfully on the merged release commit or its exact implementation branches:
 
 - Web production build: run 48136909893.
 - Flutter analysis, widget tests and Flutter web release build: run 48137257499.
@@ -60,5 +60,7 @@ These checks do not replace live PostgreSQL, object-storage, identity-provider, 
 8. Complete all 22 languages, including Urdu/Kashmiri RTL layout.
 9. Complete Indian privacy/legal review, threat modelling, penetration testing and incident response.
 10. Configure Cloudflare account/project/domain and deploy; build/sign/test Android and iOS releases.
+
+Cloudflare deployment was attempted automatically after the merge. The React build succeeded, but deployment stopped because the repository variable `CLOUDFLARE_PAGES_PROJECT` and Cloudflare credentials are not configured. Set the documented GitHub Actions secrets/variables and rerun the workflow to publish the web preview.
 
 No real patient information should be used in the current preview.
