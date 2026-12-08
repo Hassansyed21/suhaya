@@ -21,3 +21,19 @@ def test_patient_pregnancy_route_requires_configured_authentication(monkeypatch)
     monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
     response = client.get("/v1/pregnancies/current")
     assert response.status_code == 503
+
+
+def test_reminders_are_protected_when_auth_is_not_configured(monkeypatch):
+    monkeypatch.delenv("AUTH_ISSUER", raising=False)
+    monkeypatch.delenv("AUTH_AUDIENCE", raising=False)
+    monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
+    response = client.get("/v1/reminders")
+    assert response.status_code == 503
+
+
+def test_newborns_are_protected_when_auth_is_not_configured(monkeypatch):
+    monkeypatch.delenv("AUTH_ISSUER", raising=False)
+    monkeypatch.delenv("AUTH_AUDIENCE", raising=False)
+    monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
+    response = client.get("/v1/newborns")
+    assert response.status_code == 503
