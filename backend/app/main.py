@@ -1,0 +1,39 @@
+"""Suhaya FastAPI application entry point."""
+from fastapi import FastAPI, HTTPException
+
+from app.domain.pregnancy import calculate_pregnancy_progress
+from app.schemas import PregnancyProgressRequest, PregnancyProgressResponse
+
+app = FastAPI(
+    title="Suhaya API",
+    version="0.1.0",
+    description=(
+        "Patient-first maternal and newborn wellness companion API. "
+        "The initial endpoint provides an LMP-based date estimate only."
+    ),
+)
+
+
+@app.get("/health", tags=["system"])
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.post(
+    "/v1/pregnancy/progress",
+    response_model=PregnancyProgressResponse,
+    tags=["pregnancy"],
+    summary="Calculate estimated pregnancy progress from LMP",
+)
+def pregnancy_progress(payload: PregnancyProgressRequest) -> PregnancyProgressResponse:
+    try:
+        progress = calculate_pregnancy_progress(payload.lmp_date, payload.as_of_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return PregnancyProgressResponse(
+        gestational_weeks=progress.gestational_weeks,
+        gestational_days=progress.gestational_days,
+        estimated_due_date=progress.estimated_due_date,
+        date_basis=progress.date_basis,
+    )
