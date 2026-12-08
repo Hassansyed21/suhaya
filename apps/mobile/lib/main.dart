@@ -216,7 +216,7 @@ class _HomePageState extends State<HomePage> {
       const SizedBox(height: 8),
       Text('Small things, softly done.', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 14),
-      ...tasks.map((task) => CheckboxListTile(
+      ...tasks.map((task) => Material(color: Colors.transparent, child: CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         dense: true,
         controlAffinity: ListTileControlAffinity.leading,
@@ -224,7 +224,7 @@ class _HomePageState extends State<HomePage> {
         value: done.contains(task),
         title: Text(task, style: TextStyle(fontSize: 13, color: done.contains(task) ? Colors.black45 : ink, decoration: done.contains(task) ? TextDecoration.lineThrough : null)),
         onChanged: (value) => setState(() => value == true ? done.add(task) : done.remove(task)),
-      )),
+      ))),
       const Text('Gentle ideas only. Follow your clinician’s advice for your individual needs.', style: TextStyle(fontSize: 10, color: Color(0xFF7B8675), height: 1.5)),
     ])),
     const SizedBox(height: 22),
