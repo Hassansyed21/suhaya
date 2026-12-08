@@ -22,6 +22,7 @@ const lessons = [
 ]
 
 function App() {
+  const [entered, setEntered] = useState(false)
   const [active, setActive] = useState<Tab>('Home')
   const [menuOpen, setMenuOpen] = useState(false)
   const [language, setLanguage] = useState<LanguageCode>('en')
@@ -35,6 +36,8 @@ function App() {
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 2600) }
   const chooseTab = (tab: Tab) => { setActive(tab); setMenuOpen(false) }
   const toggleTask = (task: string) => setCompleted(current => current.includes(task) ? current.filter(x => x !== task) : [...current, task])
+
+  if (!entered) return <LandingPage onEnter={() => setEntered(true)} />
 
   return (
     <div className="min-h-screen bg-[#f8f5ef] text-[#393b31]">
@@ -157,6 +160,37 @@ function App() {
       {toast && <div role="status" className="fixed bottom-20 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-[#393b31] px-5 py-3 text-sm text-white shadow-xl">{toast}</div>}
     </div>
   )
+}
+
+
+function LandingPage({onEnter}:{onEnter:()=>void}) {
+  const [spot, setSpot] = useState({x: 0, y: 0})
+  const [menuOpen, setMenuOpen] = useState(false)
+  const links = ['Our approach', 'Your journey', 'Gentle guidance']
+  return <main className="landing" onPointerMove={event => setSpot({x:event.clientX,y:event.clientY})}>
+    <div className="landing-photo" />
+    <div className="landing-wash" />
+    <div className="landing-spotlight" style={{background:`radial-gradient(420px circle at ${spot.x}px ${spot.y}px, rgba(255,255,255,.17), transparent 72%)`}} />
+    <header className="landing-nav">
+      <div className="landing-brand"><span className="landing-mark"><Flower2 size={22}/></span><span>suhaya<span className="text-[#f0c2ad]">.</span></span></div>
+      <nav className="landing-glass landing-links">{links.map(link=><button key={link} onClick={onEnter}>{link}</button>)}</nav>
+      <button className="landing-glass landing-enter" onClick={onEnter}><span className="landing-dot"/> Explore Suhaya <ArrowRight size={15}/></button>
+      <button className="landing-glass landing-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?'Close menu':'Open menu'}>{menuOpen?<X/>:<Menu/>}</button>
+    </header>
+    {menuOpen && <div className="landing-mobile-menu"><button onClick={()=>{setMenuOpen(false);onEnter()}}>Our approach</button><button onClick={()=>{setMenuOpen(false);onEnter()}}>Your journey</button><button onClick={()=>{setMenuOpen(false);onEnter()}}>Gentle guidance</button><button onClick={()=>{setMenuOpen(false);onEnter()}}>Explore Suhaya <ArrowRight size={16}/></button></div>}
+    <section className="landing-copy">
+      <div className="landing-badge landing-glass"><span className="landing-sparkle">✳</span> A GENTLER WAY THROUGH MOTHERHOOD</div>
+      <p className="landing-kicker">For the moments that make a mother.</p>
+      <h1>Growing together,<br/><em>every step.</em></h1>
+      <p className="landing-description">A thoughtful companion for pregnancy, postpartum and the beautiful beginning of life with your little one.</p>
+      <button className="landing-cta" onClick={onEnter}>Begin your journey <span><ArrowRight size={18}/></span></button>
+    </section>
+    <div className="landing-bottom">
+      <div className="landing-note landing-glass"><div className="landing-note-image"/><div><span>CARE THAT GROWS WITH YOU</span><strong>From first flutter to first hello.</strong></div><ArrowRight size={17}/></div>
+      <div className="landing-values"><div><strong>Patient-first</strong><span>Your journey, your pace</span></div><i/><div><strong>Rooted in care</strong><span>Thoughtful, reviewed guidance</span></div></div>
+      <p className="landing-footnote">Growing together, every step. <span>·</span> A wellness companion, not a medical replacement.</p>
+    </div>
+  </main>
 }
 
 function MiniMetric({icon,label,value}:{icon:React.ReactNode;label:string;value:string}) { return <div className="flex items-start gap-2 text-[#87947e]"><span className="mt-0.5">{icon}</span><div><p className="text-[11px] text-[#969387]">{label}</p><p className="mt-0.5 text-xs font-semibold text-[#5d6556]">{value}</p></div></div> }
