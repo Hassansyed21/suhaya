@@ -47,7 +47,7 @@ def validate_upload(filename: str, content_type: str, size_bytes: int) -> tuple[
         raise HTTPException(415, "Only matching PDF, JPEG and PNG files are accepted.")
     if size_bytes < 1 or size_bytes > MAX_RECORD_BYTES:
         raise HTTPException(413, "File size must be between 1 byte and 10 MB.")
-    return expected
+    return suffix, expected[1]
 
 
 def create_upload_url(object_key: str, content_type: str, size_bytes: int) -> str:
