@@ -43,6 +43,10 @@ The API validates signed JWTs using the provider JWKS, issuer, audience, expiry 
 - `POST /v1/pregnancies` — provide exactly one of `lmp_date` or `clinician_confirmed_edd`
 - `GET /v1/pregnancies/current`
 - `GET /v1/pregnancies/current/progress`
+- `POST/GET /v1/reminders`, `PATCH/DELETE /v1/reminders/{reminder_id}`
+- `POST/GET /v1/newborns`
+- `POST /v1/pregnancies/current/complete`, `GET /v1/postpartum/current`
+- `POST /v1/records/upload-intents`, `POST /v1/records/{record_id}/complete`, `GET/DELETE /v1/records`
 
 Every patient route derives ownership from the verified token. The client cannot select an arbitrary account ID.
 
@@ -59,3 +63,10 @@ pytest
 ```
 
 Use synthetic data only. Never commit real patient information, tokens, secrets, or production database exports.
+
+
+## Private medical record storage
+
+The record vault uses an S3-compatible private bucket. Configure `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY` on the server only. Keep public access blocked and configure provider-managed encryption, CORS restricted to the deployed web/mobile origins, lifecycle controls and backups.
+
+Uploads are limited to PDF/JPEG/PNG and 10 MB. The API issues five-minute presigned PUT URLs and verifies declared size, content type and file signature after upload. Uploaded objects remain in `pending_scan`; no download endpoint is available until a malware scanner has approved the file. Do not bypass this quarantine.
