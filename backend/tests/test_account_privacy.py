@@ -49,7 +49,7 @@ def test_account_export_returns_patient_owned_data():
 
 
 def test_account_deletion_requires_confirmation_and_removes_patient_data():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False})
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     account_id = uuid.uuid4()
     with Session(engine) as session:
