@@ -42,3 +42,8 @@ The language catalogue registers English and all 22 Eighth Schedule languages. U
 ## Content publication
 
 The backend content endpoint returns only content with an approved source record and an approved translation whose review window has not expired. The repository contains no published clinical articles by default. The current dashboard cards are illustrative preview content, not reviewed medical guidance.
+
+
+## API client integration boundary
+
+A typed client is available at `src/lib/api.ts`. An identity SDK must call `configureSuhayaApi(async () => freshAccessToken)` after successful sign-in. The client requests a fresh token for each call and does not store tokens in browser storage. Set `VITE_API_BASE_URL` to the API origin. The current UI remains a sample preview until a real identity provider and consent onboarding are configured.
