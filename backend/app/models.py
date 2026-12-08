@@ -133,3 +133,51 @@ class MedicalRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     account: Mapped[PatientAccount] = relationship(back_populates="medical_records")
+
+
+class ClinicalContent(Base):
+    __tablename__ = "clinical_content"
+    __table_args__ = (
+        CheckConstraint("status IN ('draft', 'approved', 'retired')", name="ck_content_status"),
+        CheckConstraint("status != 'approved' OR (reviewed_at IS NOT NULL AND reviewer_name IS NOT NULL AND source_title IS NOT NULL)", name="ck_content_approval_metadata"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    slug: Mapped[str] = mapped_column(String(140), unique=True, nullable=False)
+    category: Mapped[str] = mapped_column(String(40), nullable=False)
+    source_title: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    reviewer_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewer_role: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    version: Mapped[int] = mapped_column(default=1, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class ContentTranslation(Base):
+    __tablename__ = "content_translations"
+    __table_args__ = (
+        CheckConstraint("review_status IN ('draft', 'approved')", name="ck_translation_review_status"),
+        CheckConstraint("review_status != 'approved' OR (reviewed_at IS NOT NULL AND reviewer_name IS NOT NULL)", name="ck_translation_approval_metadata"),
+        Index("ix_content_translations_language_status", "language_code", "review_status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    content_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("clinical_content.id", ondelete="CASCADE"), nullable=False, index=True)
+    language_code: Mapped[str] = mapped_column(String(16), nullable=False)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    body_markdown: Mapped[str] = mapped_column(nullable=False)
+    reviewer_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_status: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("review_status IN ('draft', 'approved')", name="ck_translation_review_status"),
+        CheckConstraint("review_status != 'approved' OR (reviewed_at IS NOT NULL AND reviewer_name IS NOT NULL)", name="ck_translation_approval_metadata"),
+        Index("ix_content_translations_language_status", "language_code", "review_status"),
+        Index("uq_content_translation_language", "content_id", "language_code", unique=True),
+    )
