@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import {
   ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp,
   Clock3, Flower2, Heart, Home, Languages, Leaf, Menu, Plus, ShieldCheck,
@@ -105,7 +105,7 @@ function App() {
             </div>
 
             <div className="rounded-[26px] border border-[#eae5dc] bg-[#e9eee6] p-6 md:p-7">
-              <div className="flex items-center justify-between"><p className="eyebrow text-[#71806b]">A GENTLE DAILY RHYTHM</p><Sun size={19} className="text-[#8a9b80}/></div>
+              <div className="flex items-center justify-between"><p className="eyebrow text-[#71806b]">A GENTLE DAILY RHYTHM</p><Sun size={19} className="text-[#8a9b80]"/></div>
               <h2 className="mt-2 font-display text-3xl">Small things,<br/><em>softly done.</em></h2>
               <p className="mt-2 text-sm text-[#788173]">A few reminders for today.</p>
               <div className="mt-5 space-y-2">
