@@ -16,13 +16,13 @@ Suhaya is a patient-first, multilingual maternal and newborn wellness companion 
 
 ## Repository status
 
-This repository currently contains the product and engineering foundation. It is **not yet a deployed or clinically validated healthcare product**. Use synthetic data only; never commit real patient information.
+This repository contains the product foundation and an early patient-facing web preview. It is **not yet a deployed, authenticated, or clinically validated healthcare product**. Use synthetic data only; never commit real patient information.
 
 ## Planned structure
 
 ```text
 apps/mobile/          Flutter Android/iOS client (planned)
-apps/web/             Next.js web client (planned)
+apps/web/             React + TypeScript + Vite + Tailwind web client (preview)
 backend/              Python FastAPI service (planned)
 clinical-content/     Reviewed content and translation workflow
 docs/                 Product, architecture, safety, privacy and delivery docs
@@ -42,7 +42,7 @@ AI diagnosis, automated risk prediction, scan interpretation, prescribing, telem
 
 ## Proposed technology
 
-- Flutter (Android/iOS), Next.js (web), Python + FastAPI (API), PostgreSQL (structured data).
+- Flutter (Android/iOS), React + TypeScript + Vite + Tailwind (web preview), Python + FastAPI (API), PostgreSQL (structured data).
 - Private encrypted object storage for uploaded records.
 - Firebase Cloud Messaging / APNs for notifications.
 - Cloudflare for public web DNS/CDN/edge protection; sensitive medical files must remain in appropriately secured private storage.
