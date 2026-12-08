@@ -56,6 +56,7 @@ These choices are proposals and must be validated before production.
 - [Clinical safety and content governance](docs/CLINICAL_SAFETY.md)
 - [Privacy and security baseline](docs/PRIVACY_SECURITY.md)
 - [Development roadmap](docs/ROADMAP.md)\n- [Localization workflow](docs/LOCALIZATION.md)\n- [Deployment guide](docs/DEPLOYMENT.md)
+- [Implementation status and launch blockers](docs/IMPLEMENTATION_STATUS.md)
 
 ## Local development
 
