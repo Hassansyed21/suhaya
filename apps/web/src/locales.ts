@@ -1,0 +1,82 @@
+export type LanguageCode = 'en' | 'hi' | 'kn' | 'ta'
+
+export const languageOptions = [
+  { code: 'en', name: 'English', available: true },
+  { code: 'hi', name: 'हिन्दी', available: true },
+  { code: 'kn', name: 'ಕನ್ನಡ', available: true },
+  { code: 'ta', name: 'தமிழ்', available: true },
+  { code: 'as', name: 'অসমীয়া', available: false },
+  { code: 'bn', name: 'বাংলা', available: false },
+  { code: 'brx', name: 'बड़ो', available: false },
+  { code: 'doi', name: 'डोगरी', available: false },
+  { code: 'gu', name: 'ગુજરાતી', available: false },
+  { code: 'ks', name: 'کٲشُر', available: false },
+  { code: 'kok', name: 'कोंकणी', available: false },
+  { code: 'mai', name: 'मैथिली', available: false },
+  { code: 'ml', name: 'മലയാളം', available: false },
+  { code: 'mni', name: 'মৈতৈলোন্', available: false },
+  { code: 'mr', name: 'मराठी', available: false },
+  { code: 'ne', name: 'नेपाली', available: false },
+  { code: 'or', name: 'ଓଡ଼ିଆ', available: false },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', available: false },
+  { code: 'sa', name: 'संस्कृतम्', available: false },
+  { code: 'sat', name: 'ᱥᱟᱱᱛᱟᱲᱤ', available: false },
+  { code: 'sd', name: 'سنڌي', available: false },
+  { code: 'te', name: 'తెలుగు', available: false },
+  { code: 'ur', name: 'اردو', available: false },
+] as const
+
+export const copy = {
+  en: {
+    nav: { Home: 'Home', 'My journey': 'My journey', Learn: 'Learn', 'My records': 'My records', Profile: 'Profile' },
+    greeting: 'A little hello, a little care.',
+    badge: 'YOUR GENTLE SPACE TO GROW',
+    headline: 'Growing together, every step.',
+    intro: 'A calmer place for your pregnancy journey, your questions and all the little moments in between.',
+    journey: 'YOUR JOURNEY',
+    daily: 'A GENTLE DAILY RHYTHM',
+    explore: 'A little to explore',
+    addReminder: 'Add reminder',
+    saveReminder: 'Save reminder',
+  },
+  hi: {
+    nav: { Home: 'होम', 'My journey': 'मेरी यात्रा', Learn: 'जानें', 'My records': 'मेरे रिकॉर्ड', Profile: 'प्रोफ़ाइल' },
+    greeting: 'एक प्यारा अभिवादन, थोड़ी सी देखभाल।',
+    badge: 'आपके सफ़र के लिए एक स्नेहभरी जगह',
+    headline: 'हर कदम पर, साथ-साथ।',
+    intro: 'आपकी गर्भावस्था, आपके सवालों और बीच के हर छोटे पल के लिए एक सुकूनभरी जगह।',
+    journey: 'आपकी यात्रा',
+    daily: 'आज की छोटी-छोटी देखभाल',
+    explore: 'आपके लिए कुछ खास',
+    addReminder: 'रिमाइंडर जोड़ें',
+    saveReminder: 'रिमाइंडर सहेजें',
+  },
+  kn: {
+    nav: { Home: 'ಮುಖಪುಟ', 'My journey': 'ನನ್ನ ಪಯಣ', Learn: 'ತಿಳಿಯಿರಿ', 'My records': 'ನನ್ನ ದಾಖಲೆಗಳು', Profile: 'ಪ್ರೊಫೈಲ್' },
+    greeting: 'ಒಂದು ಆತ್ಮೀಯ ವಂದನೆ, ಸ್ವಲ್ಪ ಕಾಳಜಿ.',
+    badge: 'ನಿಮ್ಮ ಬೆಳವಣಿಗೆಯ ಪಯಣಕ್ಕೆ ಆತ್ಮೀಯ ತಾಣ',
+    headline: 'ಪ್ರತಿ ಹೆಜ್ಜೆಯಲ್ಲೂ ಜೊತೆಯಾಗಿ.',
+    intro: 'ನಿಮ್ಮ ಗರ್ಭಧಾರಣೆಯ ಪಯಣ, ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಪ್ರತಿಯೊಂದು ಪುಟ್ಟ ಕ್ಷಣಕ್ಕೂ ನೆಮ್ಮದಿಯ ತಾಣ.',
+    journey: 'ನಿಮ್ಮ ಪಯಣ',
+    daily: 'ಇಂದಿನ ಮೃದುವಾದ ಆರೈಕೆ',
+    explore: 'ನಿಮಗಾಗಿ ಕೆಲವು ವಿಷಯಗಳು',
+    addReminder: 'ಜ್ಞಾಪನೆ ಸೇರಿಸಿ',
+    saveReminder: 'ಜ್ಞಾಪನೆ ಉಳಿಸಿ',
+  },
+  ta: {
+    nav: { Home: 'முகப்பு', 'My journey': 'என் பயணம்', Learn: 'அறிந்துகொள்', 'My records': 'என் பதிவுகள்', Profile: 'சுயவிவரம்' },
+    greeting: 'ஒரு அன்பான வணக்கம், கொஞ்சம் அக்கறை.',
+    badge: 'உங்கள் பயணத்திற்கான அன்பான இடம்',
+    headline: 'ஒவ்வொரு அடியிலும் இணைந்து.',
+    intro: 'உங்கள் கர்ப்பப் பயணம், கேள்விகள் மற்றும் இடையிலுள்ள ஒவ்வொரு சிறிய தருணத்திற்குமான அமைதியான இடம்.',
+    journey: 'உங்கள் பயணம்',
+    daily: 'இன்றைய மென்மையான கவனிப்பு',
+    explore: 'உங்களுக்காக சில தகவல்கள்',
+    addReminder: 'நினைவூட்டலைச் சேர்',
+    saveReminder: 'நினைவூட்டலைச் சேமி',
+  },
+} satisfies Record<LanguageCode, {
+  nav: Record<'Home' | 'My journey' | 'Learn' | 'My records' | 'Profile', string>
+  greeting: string; badge: string; headline: string; intro: string; journey: string;
+  daily: string; explore: string; addReminder: string; saveReminder: string
+}>
