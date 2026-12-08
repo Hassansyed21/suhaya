@@ -160,3 +160,15 @@ class ClinicalContentResponse(BaseModel):
     source_title: str
     source_url: str | None
     reviewed_at: datetime
+
+
+class AccountDeletionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirmation: Literal["DELETE MY SUHAYA ACCOUNT"]
+
+
+class AccountDeletionResponse(BaseModel):
+    status: str
+    patient_data_deleted: bool
+    external_identity_deletion_required: bool
+    message: str
