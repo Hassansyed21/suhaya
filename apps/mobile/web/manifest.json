@@ -1,0 +1,9 @@
+{
+  "name": "Suhaya",
+  "short_name": "Suhaya",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f8f5ef",
+  "theme_color": "#f8f5ef",
+  "description": "A gentle companion for pregnancy, postpartum and early newborn care."
+}
