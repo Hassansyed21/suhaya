@@ -45,7 +45,7 @@ function App() {
             <span className="font-display text-[29px] tracking-[-.045em]">suhaya<span className="text-[#c98270]">.</span></span>
           </button>
           <nav className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/60 p-1.5 shadow-[0_8px_28px_rgba(67,60,47,.06)] lg:flex" aria-label="Main navigation">
-            {navItems.map(({label}) => <button key={label} onClick={() => chooseTab(label)} className={`nav-pill ${active === label ? 'nav-pill-active' : ''}`}>{label}</button>)}
+            {navItems.map(({label}) => <button key={label} onClick={() => chooseTab(label)} className={`nav-pill ${active === label ? 'nav-pill-active' : ''}`}>{words.nav[label]}</button>)}
           </nav>
           <div className="flex items-center gap-2">
             <label className="hidden items-center gap-2 rounded-full border border-[#e7e1d7] bg-white/65 px-3 py-2 text-xs text-[#696b60] sm:flex">
@@ -69,7 +69,7 @@ function App() {
           <section className="hero-panel relative isolate overflow-hidden rounded-[30px] px-6 py-8 text-white md:min-h-[340px] md:px-12 md:py-11">
             <div className="hero-orb"/>
             <div className="relative z-10 max-w-[560px]">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] tracking-[.14em] text-white/85 backdrop-blur-md"><Sparkles size={13}/> YOUR GENTLE SPACE TO GROW</div>
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] tracking-[.14em] text-white/85 backdrop-blur-md"><Sparkles size={13}/> {words.badge}</div>
               <p className="mb-1 text-sm font-light text-white/75">{words.greeting}</p>
               <h1 className="font-display text-[42px] leading-[1.08] tracking-[-.04em] sm:text-6xl">{words.headline}</h1>
               <p className="mt-4 max-w-[390px] text-sm leading-6 text-white/75">{words.intro}</p>
