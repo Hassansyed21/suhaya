@@ -2,16 +2,18 @@
 from fastapi import FastAPI, HTTPException
 
 from app.domain.pregnancy import calculate_pregnancy_progress
+from app.patient_routes import router as patient_router
 from app.schemas import PregnancyProgressRequest, PregnancyProgressResponse
 
 app = FastAPI(
     title="Suhaya API",
-    version="0.1.0",
+    version="0.2.0",
     description=(
         "Patient-first maternal and newborn wellness companion API. "
-        "The initial endpoint provides an LMP-based date estimate only."
+        "Protected patient routes require a configured OIDC identity provider."
     ),
 )
+app.include_router(patient_router)
 
 
 @app.get("/health", tags=["system"])
