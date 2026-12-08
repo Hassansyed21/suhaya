@@ -44,7 +44,9 @@ def update_my_profile(
         db.add(profile)
     profile.display_name = payload.display_name
     profile.preferred_language = payload.preferred_language
-    if payload.consent_version:
+    if payload.consent_accepted:
+        if not payload.consent_version:
+            raise HTTPException(422, "consent_version is required when accepting consent.")
         profile.consent_version = payload.consent_version
         profile.consent_accepted_at = datetime.now(timezone.utc)
     db.commit()
@@ -71,6 +73,8 @@ def create_my_pregnancy(
         basis = "clinician_confirmed_edd"
         if due_date <= today:
             raise HTTPException(422, "Clinician-confirmed due date must be in the future for an active pregnancy.")
+    if due_date <= today:
+        raise HTTPException(422, "This due date is in the past. Use the postpartum journey instead of creating an active pregnancy.")
 
     existing = db.scalar(select(Pregnancy).where(
         Pregnancy.account_id == account.id, Pregnancy.status == "active"
