@@ -27,6 +27,7 @@ class PatientProfileUpdate(BaseModel):
     display_name: str | None = Field(default=None, max_length=100)
     preferred_language: str = Field(default="en", min_length=2, max_length=16)
     consent_version: str | None = Field(default=None, max_length=32)
+    consent_accepted: bool = False
 
     @field_validator("preferred_language")
     @classmethod
