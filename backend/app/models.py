@@ -159,12 +159,6 @@ class ClinicalContent(Base):
 
 class ContentTranslation(Base):
     __tablename__ = "content_translations"
-    __table_args__ = (
-        CheckConstraint("review_status IN ('draft', 'approved')", name="ck_translation_review_status"),
-        CheckConstraint("review_status != 'approved' OR (reviewed_at IS NOT NULL AND reviewer_name IS NOT NULL)", name="ck_translation_approval_metadata"),
-        Index("ix_content_translations_language_status", "language_code", "review_status"),
-    )
-
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     content_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("clinical_content.id", ondelete="CASCADE"), nullable=False, index=True)
     language_code: Mapped[str] = mapped_column(String(16), nullable=False)
