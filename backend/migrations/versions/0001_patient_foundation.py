@@ -52,9 +52,11 @@ def upgrade() -> None:
     )
     op.create_index("ix_pregnancies_account_id", "pregnancies", ["account_id"], unique=False)
     op.create_index("ix_pregnancies_account_status", "pregnancies", ["account_id", "status"], unique=False)
+    op.create_index("uq_pregnancies_one_active_per_account", "pregnancies", ["account_id"], unique=True, postgresql_where=sa.text("status = 'active'"), sqlite_where=sa.text("status = 'active'"))
 
 
 def downgrade() -> None:
+    op.drop_index("uq_pregnancies_one_active_per_account", table_name="pregnancies")
     op.drop_index("ix_pregnancies_account_status", table_name="pregnancies")
     op.drop_index("ix_pregnancies_account_id", table_name="pregnancies")
     op.drop_table("pregnancies")
