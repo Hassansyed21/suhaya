@@ -37,3 +37,11 @@ def test_newborns_are_protected_when_auth_is_not_configured(monkeypatch):
     monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
     response = client.get("/v1/newborns")
     assert response.status_code == 503
+
+
+def test_medical_records_require_authentication(monkeypatch):
+    monkeypatch.delenv("AUTH_ISSUER", raising=False)
+    monkeypatch.delenv("AUTH_AUDIENCE", raising=False)
+    monkeypatch.delenv("AUTH_JWKS_URL", raising=False)
+    response = client.get("/v1/records")
+    assert response.status_code == 503
