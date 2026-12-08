@@ -77,7 +77,7 @@ def get_current_account(
     db.add(AuditEvent(
         account_id=account.id,
         event_type=f"{request.method} {route_template}",
-        request_id=request.headers.get("x-request-id"),
+        request_id=(request.headers.get("x-request-id") or "")[:64] or None,
     ))
     db.commit()
     return account
