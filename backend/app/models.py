@@ -34,6 +34,7 @@ class PatientAccount(Base):
     reminders: Mapped[list["PatientReminder"]] = relationship(back_populates="account", cascade="all, delete-orphan")
     newborns: Mapped[list["NewbornProfile"]] = relationship(back_populates="account", cascade="all, delete-orphan")
     postpartum_records: Mapped[list["PostpartumRecord"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+    medical_records: Mapped[list["MedicalRecord"]] = relationship(back_populates="account", cascade="all, delete-orphan")
 
 
 class PatientProfile(Base):
@@ -111,3 +112,24 @@ class PostpartumRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     account: Mapped[PatientAccount] = relationship(back_populates="postpartum_records")
+
+
+class MedicalRecord(Base):
+    __tablename__ = "medical_records"
+    __table_args__ = (
+        CheckConstraint("record_type IN ('ultrasound', 'lab_report', 'prescription', 'antenatal', 'other')", name="ck_medical_record_type"),
+        CheckConstraint("status IN ('pending_upload', 'pending_scan', 'available', 'rejected')", name="ck_medical_record_status"),
+        Index("ix_medical_records_account_created", "account_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    record_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    file_name: Mapped[str] = mapped_column(String(180), nullable=False)
+    object_key: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
+    content_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="pending_upload", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="medical_records")
