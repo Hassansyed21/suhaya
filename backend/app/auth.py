@@ -8,14 +8,14 @@ import os
 from functools import lru_cache
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import PatientAccount
+from app.models import AuditEvent, PatientAccount
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -58,6 +58,7 @@ def verified_identity(
 
 
 def get_current_account(
+    request: Request,
     claims: dict = Depends(verified_identity),
     db: Session = Depends(get_db),
 ) -> PatientAccount:
@@ -71,4 +72,12 @@ def get_current_account(
         db.refresh(account)
     if not account.is_active:
         raise HTTPException(status_code=403, detail="This account is inactive.")
+    route = request.scope.get("route")
+    route_template = getattr(route, "path", "/unknown")
+    db.add(AuditEvent(
+        account_id=account.id,
+        event_type=f"{request.method} {route_template}",
+        request_id=(request.headers.get("x-request-id") or "")[:64] or None,
+    ))
+    db.commit()
     return account
