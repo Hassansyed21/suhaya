@@ -5,6 +5,7 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from app.auth import get_current_account
 from app.database import get_db
@@ -27,7 +28,7 @@ def _configure_test_db(engine, account_id):
 
 
 def test_account_export_returns_patient_owned_data():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False})
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     account_id = uuid.uuid4()
     with Session(engine) as session:
