@@ -31,6 +31,9 @@ class PatientAccount(Base):
 
     profile: Mapped["PatientProfile | None"] = relationship(back_populates="account", uselist=False, cascade="all, delete-orphan")
     pregnancies: Mapped[list["Pregnancy"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+    reminders: Mapped[list["PatientReminder"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+    newborns: Mapped[list["NewbornProfile"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+    postpartum_records: Mapped[list["PostpartumRecord"]] = relationship(back_populates="account", cascade="all, delete-orphan")
 
 
 class PatientProfile(Base):
@@ -65,3 +68,46 @@ class Pregnancy(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 
     account: Mapped[PatientAccount] = relationship(back_populates="pregnancies")
+
+
+class PatientReminder(Base):
+    __tablename__ = "patient_reminders"
+    __table_args__ = (
+        CheckConstraint("category IN ('appointment', 'personal', 'wellbeing', 'medication')", name="ck_reminder_category"),
+        Index("ix_reminders_account_due", "account_id", "remind_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    category: Mapped[str] = mapped_column(String(20), default="personal", nullable=False)
+    remind_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    is_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="reminders")
+
+
+class NewbornProfile(Base):
+    __tablename__ = "newborn_profiles"
+    __table_args__ = (Index("ix_newborns_account_birth", "account_id", "date_of_birth"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    display_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    date_of_birth: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="newborns")
+
+
+class PostpartumRecord(Base):
+    __tablename__ = "postpartum_records"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    pregnancy_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("pregnancies.id", ondelete="CASCADE"), unique=True, nullable=False)
+    delivery_date: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="postpartum_records")
