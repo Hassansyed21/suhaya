@@ -1,8 +1,8 @@
 """Patient data export and explicit account deactivation/deletion flow."""
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import delete
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_account
@@ -25,7 +25,7 @@ def export_my_data(
     """Return a portable JSON export of patient-entered account data."""
     profile = db.get(PatientProfile, account.id)
     pregnancies = list(db.scalars(
-        __import__("sqlalchemy").select(Pregnancy).where(Pregnancy.account_id == account.id)
+        select(Pregnancy).where(Pregnancy.account_id == account.id)
     ))
     reminders = list(db.scalars(
         __import__("sqlalchemy").select(PatientReminder).where(PatientReminder.account_id == account.id)
