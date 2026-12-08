@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf7f1">
+  <meta name="description" content="Suhaya pregnancy journey dashboard prototype.">
+  <title>Suhaya — Your pregnancy journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Suhaya home">
+        <span class="brand-mark" aria-hidden="true">s</span>
+        <span><strong>suhaya</strong><small>growing together</small></span>
+      </a>
+      <div class="side-label">YOUR SPACE</div>
+      <nav>
+        <a class="nav-link active" href="#journey"><span>⌂</span> Overview</a>
+        <a class="nav-link" href="#journey"><span>♡</span> My journey</a>
+        <a class="nav-link" href="#care"><span>✿</span> Care & wellbeing</a>
+        <a class="nav-link" href="#records"><span>▤</span> My records</a>
+        <a class="nav-link" href="#reminders"><span>◷</span> Reminders</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✦</span><strong>A little support</strong><p>Questions about your care? Your healthcare team is your best guide.</p></div>
+        <div class="profile-mini"><span class="avatar">H</span><span><strong>Hello there</strong><small>My personal space</small></span><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main id="journey" class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">s</span><strong>suhaya</strong></div>
+        <div class="top-note">A gentle space for your journey <span>✿</span></div>
+        <button class="language-button" type="button" aria-label="Language selection">EN <span>⌄</span></button>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">YOUR PREGNANCY JOURNEY</p>
+          <h1>Every day, a new little <em>milestone.</em></h1>
+          <p class="subhead">A calm place to keep track, learn, and feel supported along the way.</p>
+        </div>
+        <div class="sun-art" aria-hidden="true"><span class="sun">☼</span><span class="leaf leaf-one">❧</span><span class="leaf leaf-two">❧</span></div>
+      </section>
+
+      <section class="setup-banner" id="setup">
+        <div class="setup-copy"><span class="setup-symbol">♡</span><div><strong>Make this journey yours</strong><p>Add your dates to see your pregnancy timeline. You can update them whenever you need.</p></div></div>
+        <button class="primary-button" id="open-date-form" type="button">Set my dates <span>→</span></button>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card journey-card">
+          <div class="card-heading"><div><p class="eyebrow">YOUR LITTLE ONE</p><h2>Growing with you</h2></div><span class="soft-icon">♡</span></div>
+          <div class="journey-empty" id="journey-empty">
+            <div class="flower-illustration" aria-hidden="true"><span>✿</span><i>♡</i></div>
+            <h3>Your journey starts here</h3>
+            <p>Add your last period date or a due date confirmed by your clinician to see your week-by-week progress.</p>
+            <button class="text-button" id="empty-set-date" type="button">Add pregnancy dates <span>→</span></button>
+          </div>
+          <div class="journey-progress hidden" id="journey-progress">
+            <div class="progress-top"><div><span class="big-week" id="week-number">—</span><span class="week-label">weeks</span><p id="day-label">— days along</p></div><div class="trimester-pill" id="trimester-label">Trimester</div></div>
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div><span class="progress-dot"></span></div>
+            <div class="progress-foot"><span>Journey begins</span><span>40 weeks</span></div>
+            <div class="due-date"><span class="due-icon">♡</span><div><small>YOUR ESTIMATED DUE DATE</small><strong id="due-date-value">—</strong><small id="due-date-source">Based on the date you entered</small></div></div>
+            <button class="text-button" id="edit-dates" type="button">Edit dates <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="card today-card">
+          <div class="card-heading"><div><p class="eyebrow">A MOMENT FOR YOU</p><h2>Today, gently</h2></div><span class="soft-icon peach">☀</span></div>
+          <div class="quote-mark">“</div>
+          <p class="today-quote">You don't have to figure everything out today. One step at a time is enough.</p>
+          <div class="quote-footer"><span class="tiny-flower">✿</span> A little reminder from Suhaya</div>
+          <div class="today-bottom"><span>Take a breath.</span><span class="sparkle">✧</span></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="card milestones-card" id="care">
+          <div class="section-heading"><div><p class="eyebrow">YOUR TIMELINE</p><h2>Along the way</h2></div><a href="#journey" class="subtle-link">View journey <span>→</span></a></div>
+          <div class="milestone-list" id="milestone-list">
+            <div class="milestone"><span class="milestone-icon">♡</span><div><strong>Your first chapter</strong><p>Set your dates to personalise your pregnancy timeline.</p></div><span class="milestone-state">START HERE</span></div>
+            <div class="milestone"><span class="milestone-icon sage">✿</span><div><strong>Care that feels right</strong><p>Keep your questions handy for your next antenatal visit.</p></div><span class="milestone-state">ANYTIME</span></div>
+            <div class="milestone"><span class="milestone-icon lilac">☼</span><div><strong>Your records, together</strong><p>Keep reports and notes organised in one private place.</p></div><span class="milestone-state">ANYTIME</span></div>
+          </div>
+        </article>
+        <article class="card reminders-card" id="reminders">
+          <div class="section-heading"><div><p class="eyebrow">A LITTLE ORGANISING</p><h2>Coming up</h2></div><span class="soft-icon">◷</span></div>
+          <div class="reminder-empty"><span class="calendar-art">▦</span><strong>Your plans, your pace</strong><p>Add an appointment or a personal reminder when you're ready.</p><button class="outline-button" type="button" id="add-reminder">＋ Add a reminder</button></div>
+        </article>
+      </section>
+
+      <section class="bottom-note" id="records"><span>✿</span><p><strong>A note about your care</strong> Suhaya helps you organise information and learn. It does not provide a diagnosis or replace advice from your healthcare professional. If you are worried about a symptom, contact your care team or seek urgent medical help when needed.</p></section>
+      <footer>Made with care <span>♡</span> for every new beginning <span class="footer-right">SUHAYA · PREVIEW</span></footer>
+    </main>
+  </div>
+
+  <dialog id="date-dialog" class="date-dialog">
+    <form method="dialog" id="date-form">
+      <div class="dialog-head"><div><p class="eyebrow">PERSONALISE YOUR JOURNEY</p><h2>Your pregnancy dates</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+      <p class="dialog-intro">Enter one date to create an estimate. If your clinician has given you a due date, you can enter that instead.</p>
+      <label for="lmp-date">First day of your last menstrual period <span>(optional)</span></label>
+      <input id="lmp-date" type="date">
+      <div class="or-divider"><span>OR</span></div>
+      <label for="confirmed-edd">Due date given by your clinician <span>(optional)</span></label>
+      <input id="confirmed-edd" type="date">
+      <p class="field-hint">If you enter both, the clinician-provided due date will be used for the display. Your clinician's guidance takes priority.</p>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="cancel-button" value="cancel">Cancel</button><button class="primary-button" id="save-dates" type="button">Show my journey <span>→</span></button></div>
+      <p class="privacy-hint">Preview only: dates are processed in this browser session and are not saved or sent anywhere.</p>
+    </form>
+  </dialog>
+
+  <dialog id="reminder-dialog" class="date-dialog">
+    <form method="dialog" id="reminder-form">
+      <div class="dialog-head"><div><p class="eyebrow">YOUR PERSONAL PLANS</p><h2>Add a reminder</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+      <label for="reminder-title">What would you like to remember?</label>
+      <input id="reminder-title" type="text" maxlength="80" placeholder="e.g. Next antenatal appointment">
+      <label for="reminder-date">Date</label>
+      <input id="reminder-date" type="date">
+      <p class="form-error" id="reminder-error" role="alert"></p>
+      <div class="dialog-actions"><button class="cancel-button" value="cancel">Cancel</button><button class="primary-button" id="save-reminder" type="button">Add reminder <span>→</span></button></div>
+      <p class="privacy-hint">Preview only: reminders are not saved after you close or refresh this page.</p>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
