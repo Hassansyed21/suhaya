@@ -1,0 +1,66 @@
+"""Patient-owned persistence models for Suhaya.
+
+Authentication is delegated to a verified identity provider. Only its stable
+subject identifier is stored here; passwords, OTPs, and bearer tokens never
+belong in this database model.
+"""
+import uuid
+from datetime import date, datetime, timezone
+
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Uuid
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class PatientAccount(Base):
+    __tablename__ = "patient_accounts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    auth_subject: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
+    phone_e164: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    profile: Mapped["PatientProfile | None"] = relationship(back_populates="account", uselist=False, cascade="all, delete-orphan")
+    pregnancies: Mapped[list["Pregnancy"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+
+
+class PatientProfile(Base):
+    __tablename__ = "patient_profiles"
+
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), primary_key=True)
+    display_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    preferred_language: Mapped[str] = mapped_column(String(16), default="en", nullable=False)
+    consent_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    consent_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="profile")
+
+
+class Pregnancy(Base):
+    __tablename__ = "pregnancies"
+    __table_args__ = (
+        CheckConstraint("date_basis IN ('lmp_estimate', 'clinician_confirmed_edd')", name="ck_pregnancy_date_basis"),
+        CheckConstraint("status IN ('active', 'completed', 'ended')", name="ck_pregnancy_status"),
+        Index("ix_pregnancies_account_status", "account_id", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("patient_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    lmp_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    due_date: Mapped[date] = mapped_column(Date, nullable=False)
+    date_basis: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="active", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+    account: Mapped[PatientAccount] = relationship(back_populates="pregnancies")
