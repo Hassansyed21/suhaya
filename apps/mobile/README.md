@@ -4,7 +4,7 @@ Patient-facing Android and iOS application scaffold.
 
 ## Run
 
-Install Flutter stable (3.24 or newer), then:
+Install Flutter stable (3.27 or newer), then:
 
 ```powershell
 cd apps/mobile
