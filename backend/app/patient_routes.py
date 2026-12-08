@@ -65,19 +65,21 @@ def create_my_pregnancy(
     account: PatientAccount = Depends(get_current_account),
     db: Session = Depends(get_db),
 ):
-    if (payload.lmp_date is None) == (payload.clinician_confirmed_edd is None):
-        raise HTTPException(422, "Provide exactly one of lmp_date or clinician_confirmed_edd.")
     today = date.today()
-    if payload.lmp_date:
-        if payload.lmp_date > today:
-            raise HTTPException(422, "LMP date cannot be in the future.")
-        due_date = calculate_pregnancy_progress(payload.lmp_date, today).estimated_due_date
-        basis = "lmp_estimate"
-    else:
+    if payload.lmp_date and payload.lmp_date > today:
+        raise HTTPException(422, "LMP date cannot be in the future.")
+    if payload.clinician_confirmed_edd is not None:
+        # A clinician-confirmed EDD takes precedence; retain an optional LMP
+        # for provenance and patient context without replacing the confirmed date.
         due_date = payload.clinician_confirmed_edd
         basis = "clinician_confirmed_edd"
         if due_date <= today:
             raise HTTPException(422, "Clinician-confirmed due date must be in the future for an active pregnancy.")
+    elif payload.lmp_date is not None:
+        due_date = calculate_pregnancy_progress(payload.lmp_date, today).estimated_due_date
+        basis = "lmp_estimate"
+    else:
+        raise HTTPException(422, "Provide an LMP date or a clinician-confirmed due date.")
     if due_date <= today:
         raise HTTPException(422, "This due date is in the past. Use the postpartum journey instead of creating an active pregnancy.")
 
