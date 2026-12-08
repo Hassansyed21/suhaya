@@ -70,3 +70,11 @@ Use synthetic data only. Never commit real patient information, tokens, secrets,
 The record vault uses an S3-compatible private bucket. Configure `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY` on the server only. Keep public access blocked and configure provider-managed encryption, CORS restricted to the deployed web/mobile origins, lifecycle controls and backups.
 
 Uploads are limited to PDF/JPEG/PNG and 10 MB. The API issues five-minute presigned PUT URLs and verifies declared size, content type and file signature after upload. Uploaded objects remain in `pending_scan`; no download endpoint is available until a malware scanner has approved the file. Do not bypass this quarantine.
+
+
+## Patient data rights
+
+- `GET /v1/account/export` exports profile, pregnancy, reminder, newborn, postpartum and record metadata as JSON.
+- `DELETE /v1/account/me` requires the exact confirmation phrase `DELETE MY SUHAYA ACCOUNT`, deletes patient-owned data and deactivates app access.
+
+The deletion endpoint does not delete the external identity-provider account. Its response explicitly flags that remaining action. Production must add and verify provider-side account deletion, backup retention handling, and legally reviewed audit retention before claiming complete erasure.
