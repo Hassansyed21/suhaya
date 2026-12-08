@@ -149,3 +149,14 @@ class MedicalRecordResponse(BaseModel):
     size_bytes: int
     status: str
     created_at: datetime
+
+
+class ClinicalContentResponse(BaseModel):
+    slug: str
+    category: str
+    version: int
+    title: str
+    body_markdown: str
+    source_title: str
+    source_url: str | None
+    reviewed_at: datetime
