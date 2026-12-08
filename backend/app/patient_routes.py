@@ -12,11 +12,13 @@ from app.auth import get_current_account
 from app.database import get_db
 from app.domain.pregnancy import calculate_pregnancy_progress
 from app.models import MedicalRecord, NewbornProfile, PatientAccount, PatientProfile, PatientReminder, Pregnancy, PostpartumRecord
-from app.storage import create_upload_url, delete_object, validate_upload, verify_uploaded_object\nfrom app.schemas import (
+from app.storage import create_upload_url, delete_object, validate_upload, verify_uploaded_object
+from app.schemas import (
     PatientProfileResponse, PatientProfileUpdate, PregnancyCreateRequest,
     PregnancyProgressResponse, PregnancyResponse, ReminderCreateRequest,
     ReminderResponse, ReminderCompleteRequest, NewbornCreateRequest,
-    NewbornResponse, DeliveryCompleteRequest, PostpartumResponse,\n    RecordUploadIntentRequest, RecordUploadIntentResponse, MedicalRecordResponse,
+    NewbornResponse, DeliveryCompleteRequest, PostpartumResponse,
+    RecordUploadIntentRequest, RecordUploadIntentResponse, MedicalRecordResponse,
 )
 router = APIRouter(prefix="/v1", tags=["patient"])
 
