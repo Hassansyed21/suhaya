@@ -12,9 +12,10 @@ from app.domain.pregnancy import calculate_pregnancy_progress
 from app.models import NewbornProfile, PatientAccount, PatientProfile, PatientReminder, Pregnancy, PostpartumRecord
 from app.schemas import (
     PatientProfileResponse, PatientProfileUpdate, PregnancyCreateRequest,
-    PregnancyProgressResponse, PregnancyResponse, ReminderCreateRequest, ReminderResponse,\n    ReminderCompleteRequest, NewbornCreateRequest, NewbornResponse,\n    DeliveryCompleteRequest, PostpartumResponse,
+    PregnancyProgressResponse, PregnancyResponse, ReminderCreateRequest,
+    ReminderResponse, ReminderCompleteRequest, NewbornCreateRequest,
+    NewbornResponse, DeliveryCompleteRequest, PostpartumResponse,
 )
-
 router = APIRouter(prefix="/v1", tags=["patient"])
 
 
