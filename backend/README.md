@@ -1,14 +1,13 @@
-# Suhaya API (initial scaffold)
+# Suhaya API
 
 ## Local setup
 
 Use Python 3.11 or newer.
 
-```bash
+```powershell
 cd backend
 python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
@@ -17,24 +16,46 @@ Health check: `GET http://127.0.0.1:8000/health`
 
 Interactive API docs: `http://127.0.0.1:8000/docs`
 
-## Pregnancy progress endpoint
+## Database migrations
 
-`POST /v1/pregnancy/progress`
+Set `DATABASE_URL` in your environment to a PostgreSQL database, then run:
 
-Example request:
-
-```json
-{
-  "lmp_date": "2026-01-01",
-  "as_of_date": "2026-01-18"
-}
+```powershell
+alembic upgrade head
 ```
 
-The endpoint returns elapsed gestational weeks/days and a 280-day LMP-based estimated due date. The caller supplies the calculation date so results are deterministic. It does not currently store patient data, authenticate users, or support clinician-confirmed EDDs. Do not use with real patient information.
+The API's SQLAlchemy engine uses SQLite by default only for local development/test convenience. Production must use managed PostgreSQL, migrations, backups and restore tests. Do not call `Base.metadata.create_all` in production.
+
+## Authentication configuration
+
+Patient routes fail closed until a verified OIDC provider is configured. Set these server-side environment variables from the selected provider:
+
+- `AUTH_ISSUER`
+- `AUTH_AUDIENCE`
+- `AUTH_JWKS_URL`
+
+The API validates signed JWTs using the provider JWKS, issuer, audience, expiry and subject. The application maps the immutable verified `sub` claim to an internal patient account. This service does not send OTP messages; choose and configure a phone-verification provider that issues the expected OIDC-compatible tokens. Validate phone verification and account recovery with that provider before a pilot.
+
+## Patient routes
+
+- `GET /v1/profile/me`
+- `PUT /v1/profile/me`
+- `POST /v1/pregnancies` — provide exactly one of `lmp_date` or `clinician_confirmed_edd`
+- `GET /v1/pregnancies/current`
+- `GET /v1/pregnancies/current/progress`
+
+Every patient route derives ownership from the verified token. The client cannot select an arbitrary account ID.
+
+## Existing estimate endpoint
+
+`POST /v1/pregnancy/progress` calculates an LMP-based estimate from explicit dates. It is not a clinical assessment and does not persist patient information.
 
 ## Tests
 
-```bash
+```powershell
 pip install -r requirements.txt
+$env:PYTHONPATH = "."
 pytest
 ```
+
+Use synthetic data only. Never commit real patient information, tokens, secrets, or production database exports.
