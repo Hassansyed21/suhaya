@@ -40,7 +40,7 @@ The API validates signed JWTs using the provider JWKS, issuer, audience, expiry 
 
 - `GET /v1/profile/me`
 - `PUT /v1/profile/me`
-- `POST /v1/pregnancies` — provide exactly one of `lmp_date` or `clinician_confirmed_edd`
+- `POST /v1/pregnancies` — provide `lmp_date` or `clinician_confirmed_edd`; if both are supplied, the clinician-confirmed EDD takes precedence and the LMP is retained
 - `GET /v1/pregnancies/current`
 - `GET /v1/pregnancies/current/progress`
 - `POST/GET /v1/reminders`, `PATCH/DELETE /v1/reminders/{reminder_id}`
