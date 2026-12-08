@@ -1,5 +1,7 @@
 """Authenticated, owner-scoped patient profile and pregnancy routes."""
 from datetime import date, datetime, timezone
+from pathlib import Path
+import uuid
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -9,12 +11,12 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_account
 from app.database import get_db
 from app.domain.pregnancy import calculate_pregnancy_progress
-from app.models import NewbornProfile, PatientAccount, PatientProfile, PatientReminder, Pregnancy, PostpartumRecord
-from app.schemas import (
+from app.models import MedicalRecord, NewbornProfile, PatientAccount, PatientProfile, PatientReminder, Pregnancy, PostpartumRecord
+from app.storage import create_upload_url, delete_object, validate_upload, verify_uploaded_object\nfrom app.schemas import (
     PatientProfileResponse, PatientProfileUpdate, PregnancyCreateRequest,
     PregnancyProgressResponse, PregnancyResponse, ReminderCreateRequest,
     ReminderResponse, ReminderCompleteRequest, NewbornCreateRequest,
-    NewbornResponse, DeliveryCompleteRequest, PostpartumResponse,
+    NewbornResponse, DeliveryCompleteRequest, PostpartumResponse,\n    RecordUploadIntentRequest, RecordUploadIntentResponse, MedicalRecordResponse,
 )
 router = APIRouter(prefix="/v1", tags=["patient"])
 
@@ -264,3 +266,96 @@ def read_my_postpartum(
     if postpartum is None:
         raise HTTPException(404, "No postpartum record was found.")
     return postpartum
+
+
+
+@router.post("/records/upload-intents", response_model=RecordUploadIntentResponse, status_code=status.HTTP_201_CREATED)
+def create_record_upload_intent(
+    payload: RecordUploadIntentRequest,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    file_name = Path(payload.file_name).name.strip()
+    if not file_name or file_name in {".", ".."}:
+        raise HTTPException(422, "A valid file name is required.")
+    suffix, _magic = validate_upload(file_name, payload.content_type, payload.size_bytes)
+    record_id = uuid.uuid4()
+    object_key = f"patients/{account.id}/records/{record_id}{suffix}"
+    upload_url = create_upload_url(object_key, payload.content_type, payload.size_bytes)
+    record = MedicalRecord(
+        id=record_id,
+        account_id=account.id,
+        record_type=payload.record_type,
+        file_name=file_name,
+        object_key=object_key,
+        content_type=payload.content_type,
+        size_bytes=payload.size_bytes,
+        status="pending_upload",
+    )
+    db.add(record)
+    db.commit()
+    return RecordUploadIntentResponse(
+        record_id=record_id,
+        upload_url=upload_url,
+        required_headers={"Content-Type": payload.content_type},
+    )
+
+
+@router.post("/records/{record_id}/complete", response_model=MedicalRecordResponse)
+def complete_record_upload(
+    record_id: UUID,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    record = db.scalar(select(MedicalRecord).where(
+        MedicalRecord.id == record_id,
+        MedicalRecord.account_id == account.id,
+    ))
+    if record is None:
+        raise HTTPException(404, "Medical record not found.")
+    if record.status != "pending_upload":
+        raise HTTPException(409, "This upload is not awaiting completion.")
+    _suffix, magic = validate_upload(record.file_name, record.content_type, record.size_bytes)
+    try:
+        valid = verify_uploaded_object(record.object_key, record.content_type, record.size_bytes, magic)
+    except Exception as exc:
+        raise HTTPException(409, "The uploaded file is not available or could not be verified yet.") from exc
+    if not valid:
+        delete_object(record.object_key)
+        record.status = "rejected"
+        db.commit()
+        raise HTTPException(422, "Uploaded file did not match its declared type or size.")
+    # Quarantine until a malware scanner has been integrated and has cleared it.
+    record.status = "pending_scan"
+    db.commit()
+    db.refresh(record)
+    return record
+
+
+@router.get("/records", response_model=list[MedicalRecordResponse])
+def list_my_records(
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    return list(db.scalars(
+        select(MedicalRecord)
+        .where(MedicalRecord.account_id == account.id)
+        .order_by(MedicalRecord.created_at.desc())
+    ))
+
+
+@router.delete("/records/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_record(
+    record_id: UUID,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    record = db.scalar(select(MedicalRecord).where(
+        MedicalRecord.id == record_id,
+        MedicalRecord.account_id == account.id,
+    ))
+    if record is None:
+        raise HTTPException(404, "Medical record not found.")
+    delete_object(record.object_key)
+    db.delete(record)
+    db.commit()
