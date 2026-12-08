@@ -115,7 +115,7 @@ class _PatientShellState extends State<PatientShell> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: cream,
-        title: Text('A note to remember', style: GoogleFonts.playfairDisplay(fontSize: 24, color: ink)),
+        title: Text('A note to remember', style: const TextStyle(fontFamily: 'serif', fontSize: 24, color: ink)),
         content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(hintText: 'e.g. Ask about my next check-up')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
