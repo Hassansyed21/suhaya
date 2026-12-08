@@ -58,3 +58,67 @@ class PregnancyResponse(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
+
+
+from typing import Literal
+
+
+class ReminderCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=120)
+    category: Literal["appointment", "personal", "wellbeing", "medication"] = "personal"
+    remind_at: datetime
+
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("remind_at")
+    @classmethod
+    def require_timezone(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("remind_at must include a timezone offset.")
+        return value
+
+
+class ReminderResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    title: str
+    category: str
+    remind_at: datetime
+    is_completed: bool
+    created_at: datetime
+
+
+class ReminderCompleteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    is_completed: bool
+
+
+class NewbornCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    display_name: str | None = Field(default=None, max_length=80)
+    date_of_birth: date
+
+
+class NewbornResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    display_name: str | None
+    date_of_birth: date
+    created_at: datetime
+
+
+class DeliveryCompleteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    delivery_date: date
+
+
+class PostpartumResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    pregnancy_id: UUID
+    delivery_date: date
+    created_at: datetime
