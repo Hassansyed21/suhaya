@@ -7,7 +7,7 @@ Patient privacy, separation of concerns, safe record handling, localization, rel
 ## 2. Proposed stack
 
 - Mobile: Flutter for Android and iOS.
-- Web: Next.js.
+- Web: React + TypeScript + Vite + Tailwind CSS (patient web preview).
 - API: Python FastAPI with versioned REST endpoints.
 - Database: PostgreSQL.
 - Files: private encrypted object storage with short-lived authorised access.
@@ -31,11 +31,11 @@ Every patient-owned record needs an owner relationship and server-side authorisa
 
 All routes require authentication, validation, authorisation, rate limits, and audit coverage:
 
-- `POST /v1/auth/register`, `POST /v1/auth/verify`
+- OIDC/JWKS token verification is implemented as a provider-neutral backend boundary; OTP delivery and provider configuration remain external setup tasks.
 - `GET/PATCH /v1/profile/me`
 - `POST /v1/pregnancies`, `GET /v1/pregnancies/current`, `GET /v1/pregnancies/current/progress`
-- `POST/GET /v1/records`, `DELETE /v1/records/{record_id}`
-- `POST /v1/reminders`, `GET /v1/content`
+- `POST /v1/records/upload-intents`, `POST /v1/records/{record_id}/complete`, `GET/DELETE /v1/records`
+- `POST/GET/PATCH/DELETE /v1/reminders`, `GET /v1/content` (approved translations only)
 - `POST /v1/newborns`, `GET /v1/postpartum`
 
 ## 6. Security boundaries
@@ -52,7 +52,7 @@ All routes require authentication, validation, authorisation, rate limits, and a
 
 ```text
 apps/mobile/              Flutter client
-apps/web/                 Next.js client
+apps/web/                 React + TypeScript + Vite + Tailwind client
 backend/                  FastAPI service
 clinical-content/pregnancy/
 clinical-content/nutrition/
