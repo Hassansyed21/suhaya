@@ -9,10 +9,10 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_account
 from app.database import get_db
 from app.domain.pregnancy import calculate_pregnancy_progress
-from app.models import PatientAccount, PatientProfile, Pregnancy
+from app.models import NewbornProfile, PatientAccount, PatientProfile, PatientReminder, Pregnancy, PostpartumRecord
 from app.schemas import (
     PatientProfileResponse, PatientProfileUpdate, PregnancyCreateRequest,
-    PregnancyProgressResponse, PregnancyResponse,
+    PregnancyProgressResponse, PregnancyResponse, ReminderCreateRequest, ReminderResponse,\n    ReminderCompleteRequest, NewbornCreateRequest, NewbornResponse,\n    DeliveryCompleteRequest, PostpartumResponse,
 )
 
 router = APIRouter(prefix="/v1", tags=["patient"])
@@ -130,3 +130,136 @@ def read_my_pregnancy_progress(
         estimated_due_date=pregnancy.due_date,
         date_basis=pregnancy.date_basis,
     )
+
+
+
+@router.post("/reminders", response_model=ReminderResponse, status_code=status.HTTP_201_CREATED)
+def create_my_reminder(
+    payload: ReminderCreateRequest,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    reminder = PatientReminder(
+        account_id=account.id,
+        title=payload.title,
+        category=payload.category,
+        remind_at=payload.remind_at,
+    )
+    db.add(reminder)
+    db.commit()
+    db.refresh(reminder)
+    return reminder
+
+
+@router.get("/reminders", response_model=list[ReminderResponse])
+def list_my_reminders(
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    return list(db.scalars(
+        select(PatientReminder)
+        .where(PatientReminder.account_id == account.id)
+        .order_by(PatientReminder.remind_at.asc())
+    ))
+
+
+@router.patch("/reminders/{reminder_id}", response_model=ReminderResponse)
+def update_my_reminder(
+    reminder_id: UUID,
+    payload: ReminderCompleteRequest,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    reminder = db.scalar(select(PatientReminder).where(
+        PatientReminder.id == reminder_id,
+        PatientReminder.account_id == account.id,
+    ))
+    if reminder is None:
+        raise HTTPException(404, "Reminder not found.")
+    reminder.is_completed = payload.is_completed
+    db.commit()
+    db.refresh(reminder)
+    return reminder
+
+
+@router.delete("/reminders/{reminder_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_reminder(
+    reminder_id: UUID,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    reminder = db.scalar(select(PatientReminder).where(
+        PatientReminder.id == reminder_id,
+        PatientReminder.account_id == account.id,
+    ))
+    if reminder is None:
+        raise HTTPException(404, "Reminder not found.")
+    db.delete(reminder)
+    db.commit()
+
+
+@router.post("/newborns", response_model=NewbornResponse, status_code=status.HTTP_201_CREATED)
+def create_my_newborn(
+    payload: NewbornCreateRequest,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    if payload.date_of_birth > date.today():
+        raise HTTPException(422, "Date of birth cannot be in the future.")
+    newborn = NewbornProfile(
+        account_id=account.id,
+        display_name=payload.display_name,
+        date_of_birth=payload.date_of_birth,
+    )
+    db.add(newborn)
+    db.commit()
+    db.refresh(newborn)
+    return newborn
+
+
+@router.get("/newborns", response_model=list[NewbornResponse])
+def list_my_newborns(
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    return list(db.scalars(
+        select(NewbornProfile)
+        .where(NewbornProfile.account_id == account.id)
+        .order_by(NewbornProfile.date_of_birth.desc())
+    ))
+
+
+@router.post("/pregnancies/current/complete", response_model=PostpartumResponse, status_code=status.HTTP_201_CREATED)
+def complete_my_pregnancy(
+    payload: DeliveryCompleteRequest,
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    if payload.delivery_date > date.today():
+        raise HTTPException(422, "Delivery date cannot be in the future.")
+    pregnancy = _my_active_pregnancy(db, account.id)
+    if pregnancy.lmp_date and payload.delivery_date < pregnancy.lmp_date:
+        raise HTTPException(422, "Delivery date cannot be before the recorded LMP.")
+    pregnancy.status = "completed"
+    postpartum = PostpartumRecord(
+        account_id=account.id,
+        pregnancy_id=pregnancy.id,
+        delivery_date=payload.delivery_date,
+    )
+    db.add(postpartum)
+    db.commit()
+    db.refresh(postpartum)
+    return postpartum
+
+
+@router.get("/postpartum/current", response_model=PostpartumResponse)
+def read_my_postpartum(
+    account: PatientAccount = Depends(get_current_account),
+    db: Session = Depends(get_db),
+):
+    postpartum = db.scalar(select(PostpartumRecord).where(
+        PostpartumRecord.account_id == account.id
+    ).order_by(PostpartumRecord.delivery_date.desc()))
+    if postpartum is None:
+        raise HTTPException(404, "No postpartum record was found.")
+    return postpartum
