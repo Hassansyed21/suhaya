@@ -7,7 +7,7 @@ belong in this database model.
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Uuid
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -52,6 +52,7 @@ class Pregnancy(Base):
         CheckConstraint("date_basis IN ('lmp_estimate', 'clinician_confirmed_edd')", name="ck_pregnancy_date_basis"),
         CheckConstraint("status IN ('active', 'completed', 'ended')", name="ck_pregnancy_status"),
         Index("ix_pregnancies_account_status", "account_id", "status"),
+        Index("uq_pregnancies_one_active_per_account", "account_id", unique=True, postgresql_where=text("status = 'active'"), sqlite_where=text("status = 'active'")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
