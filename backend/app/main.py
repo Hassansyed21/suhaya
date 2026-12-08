@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.domain.pregnancy import calculate_pregnancy_progress
 from app.patient_routes import router as patient_router
+from app.content_routes import router as content_router
 from app.schemas import PregnancyProgressRequest, PregnancyProgressResponse
 
 app = FastAPI(
@@ -14,6 +15,7 @@ app = FastAPI(
     ),
 )
 app.include_router(patient_router)
+app.include_router(content_router)
 
 
 @app.get("/health", tags=["system"])
