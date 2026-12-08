@@ -29,7 +29,6 @@ def test_content_api_only_returns_approved_reviewed_translations():
             version=1,
             status="approved",
         )
-        approved.translations = [] if hasattr(approved, "translations") else None
         session.add(approved)
         session.flush()
         session.add(ContentTranslation(
